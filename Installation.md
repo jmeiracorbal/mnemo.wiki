@@ -4,13 +4,14 @@ mnemo runs locally: one binary, one per-user event controller, and opt-in projec
 
 ## Install
 
-To install the `v1.0.0-alpha.1` prerelease after its assets are published:
+To install the `v1.0.0-alpha.2` prerelease after its assets are published:
 
 ```bash
-curl -sSf https://raw.githubusercontent.com/jmeiracorbal/mnemo/main/install.sh | MNEMO_VERSION=v1.0.0-alpha.1 bash
+curl -sSf https://raw.githubusercontent.com/jmeiracorbal/mnemo/main/install.sh | MNEMO_VERSION=v1.0.0-alpha.2 bash
 ```
 
-Omit `MNEMO_VERSION` to install the latest stable release. The interactive `mnemo update` command also follows stable releases and does not automatically offer prereleases.
+Omit `MNEMO_VERSION` to install the latest stable release. `mnemo update` follows stable releases by default; use `mnemo update --prerelease` to opt into published alphas and betas.
+The `--prerelease` flag first ships in `v1.0.0-alpha.2`. Older binaries, including `alpha.1`, must use the pinned installer command above to reach this version.
 
 The installer detects agents (`--agent=auto`). To prepare one or all explicitly:
 
@@ -41,6 +42,8 @@ Open an agent session in that project. Its integration publishes lifecycle event
 ```bash
 mnemo update --check
 mnemo update
+mnemo update --prerelease --check
+mnemo update --prerelease
 mnemo setup refresh --agent=all
 mnemo setup uninstall --agent=codex
 ```

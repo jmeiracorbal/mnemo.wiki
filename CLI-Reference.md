@@ -8,7 +8,7 @@ Run `mnemo --help` or `mnemo <command> --help` for the exact flags supported by 
 | `mnemo doctor --agent=all --path=.` | Read-only project and setup diagnostics |
 | `mnemo setup status --agent=all` | Inspect installed global integrations |
 | `mnemo setup refresh --agent=all` | Refresh integrations and controller service |
-| `mnemo update` | Confirm and install a released mnemo update |
+| `mnemo update [--prerelease]` | Confirm and install a released mnemo update; opt into alphas and betas with the flag |
 | `mnemo search "query" --project=ID` | Search project memories through the controller |
 | `mnemo context ID` | Format previous-session context through the controller |
 | `mnemo stats` | Show memory statistics |
