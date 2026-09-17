@@ -4,9 +4,13 @@ mnemo runs locally: one binary, one per-user event controller, and opt-in projec
 
 ## Install
 
+To install the `v1.0.0-alpha.1` prerelease after its assets are published:
+
 ```bash
-curl -sSf https://raw.githubusercontent.com/jmeiracorbal/mnemo/main/install.sh | bash
+curl -sSf https://raw.githubusercontent.com/jmeiracorbal/mnemo/main/install.sh | MNEMO_VERSION=v1.0.0-alpha.1 bash
 ```
+
+Omit `MNEMO_VERSION` to install the latest stable release. The interactive `mnemo update` command also follows stable releases and does not automatically offer prereleases.
 
 The installer detects agents (`--agent=auto`). To prepare one or all explicitly:
 
