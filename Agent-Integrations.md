@@ -17,3 +17,16 @@ Cursor and OpenCode use a local side-channel file for their native ID because th
 OpenCode's `session.created` publishes `execution.started`, its system-transform hook requests memory context, and its compaction hook publishes `session.compacted` before refreshing context. Claude Code and Codex session hooks correlate their native session IDs with controller events. Agent-specific coverage may vary, but equivalent events have the same memory semantics once published.
 
 The `.mnemo` marker is local project identity, not an agent session ID. MCP memory-writing calls explicitly supply `project` and `directory`; callers do not supply a mnemo session ID. See [Durable Events](Durable-Events) for the controller boundary.
+
+## Codex hook trust
+
+Codex protects every hook in `~/.codex/hooks.json` with an interactive trust review. mnemo currently installs Codex `SessionStart` and `Stop` hooks; the same Codex trust mechanism applies whenever a mnemo-owned hook is added or its command changes.
+
+If Codex says a mnemo hook needs review, or if `mnemo setup status --agent=codex` shows the Codex `Hooks` column as `review`, open Codex normally and approve the interactive hook prompt (press `a` or follow the prompt shown by Codex). Codex will then write the matching `trusted_hash` entries under `[hooks.state]` in `~/.codex/config.toml`. Re-run:
+
+```bash
+mnemo setup status --agent=codex
+mnemo doctor --agent=codex --path=.
+```
+
+to confirm the Codex hooks are trusted and active. Do not manually copy hashes between machines; approve hooks in the Codex UI so the hash matches the local hook command.

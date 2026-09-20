@@ -4,14 +4,14 @@ mnemo runs locally: one binary, one per-user event controller, and opt-in projec
 
 ## Install
 
-To install the `v1.0.0-alpha.2` prerelease after its assets are published:
+To install the current alpha:
 
 ```bash
-curl -sSf https://raw.githubusercontent.com/jmeiracorbal/mnemo/main/install.sh | MNEMO_VERSION=v1.0.0-alpha.2 bash
+curl -sSf https://raw.githubusercontent.com/jmeiracorbal/mnemo/main/install.sh | MNEMO_VERSION=v1.0.0-alpha.4 bash
 ```
 
 Omit `MNEMO_VERSION` to install the latest stable release. `mnemo update` follows stable releases by default; use `mnemo update --prerelease` to opt into published alphas and betas.
-The `--prerelease` flag first ships in `v1.0.0-alpha.2`. Older binaries, including `alpha.1`, must use the pinned installer command above to reach this version.
+The `--prerelease` flag first ships in `v1.0.0-alpha.2`. Older binaries, including `alpha.1`, must use a pinned installer command to reach a newer version.
 
 The installer detects agents (`--agent=auto`). To prepare one or all explicitly:
 
@@ -39,15 +39,24 @@ Open an agent session in that project. Its integration publishes lifecycle event
 
 ## Update and remove
 
+Released mnemo binaries check GitHub Releases during interactive CLI use. When a newer release exists, mnemo prints the installed and latest versions and asks before changing anything:
+
 ```bash
-mnemo update --check
 mnemo update
 mnemo update --prerelease --check
 mnemo update --prerelease
+mnemo update --yes --agent=all
+mnemo update --check --json
 mnemo setup refresh --agent=all
 mnemo setup uninstall --agent=codex
 ```
 
-`mnemo update` updates mnemo and refreshes its integration files, not the agent applications. Restart active sessions afterwards. `mnemo setup uninstall` removes selected global integration files and the controller service according to the setup flow; check `mnemo setup uninstall --help` before removing a shared setup.
+By default, `mnemo update` checks stable releases. `--prerelease` checks all published releases and selects the newest version, including alphas and betas. `mnemo update` downloads the official installer, pins it to the detected latest release, and refreshes mnemo's agent integration files after installing. It does not update Claude Code, Codex, Cursor, or other agent applications themselves.
+
+Restart active agent sessions after updating so they reload the refreshed binary, hooks, and skills. Update checks are skipped in MCP, hook, and JSON-output paths so integrations remain machine-readable.
+
+`mnemo setup uninstall` removes selected global integration files and the controller service according to the setup flow; check `mnemo setup uninstall --help` before removing a shared setup.
 
 For a source build, run `go build -o ~/.local/bin/mnemo ./cmd/mnemo/` and then `mnemo setup refresh --agent=all`. See [Troubleshooting](Troubleshooting) when the controller is unavailable.
+
+Codex users must approve installed hooks through Codex's interactive trust review. See [Agent Integrations](Agent-Integrations#codex-hook-trust).
