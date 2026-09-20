@@ -1,7 +1,5 @@
 # Durable event controller
 
-> **ARCHITECTURE / 03** — One durable write boundary for all integrations.
-
 The local event controller is mnemo's write authority. Agent hooks, plugins, native extensions and MCP clients publish events or send commands; none of them opens SQLite. The controller embeds NATS JetStream, consumes events, and applies each effect through a SQLite transaction. This gives supported agents one durable lifecycle and memory contract rather than separate write paths.
 
 ```text

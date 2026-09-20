@@ -1,7 +1,5 @@
 # Troubleshooting
 
-> **OPERATIONS / 06** — Read-only diagnostics and recovery paths.
-
 Start with read-only checks in an activated project:
 
 ```bash

@@ -1,7 +1,5 @@
 # Storage and migrations
 
-> **INTERNALS / 05** — SQLite, FTS5 and the rules for safe schema evolution.
-
 mnemo stores memory locally in `~/.mnemo/memory.db` using SQLite and FTS5. The embedded controller is the normal reader and sole writer for agent events and memory commands; publishers and MCP processes do not open the database. `~/.mnemo/events/` contains the controller's JetStream data, and each activated project has its own `.mnemo` marker containing the canonical project ID.
 
 Observations hold decisions, bug fixes, discoveries and other memories. Sessions bind those observations to an agent execution. Review records track stale, reviewed and superseded memories. FTS5 indexes support local search.
