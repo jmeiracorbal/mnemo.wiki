@@ -29,4 +29,3 @@
 ---
 
 [← Back to mnemo.dev](https://jmeiracorbal.github.io/mnemo/)
-
