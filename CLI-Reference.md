@@ -1,5 +1,7 @@
 # CLI reference
 
+> **REFERENCE / 02** — The primary commands and memory tool surfaces.
+
 Run `mnemo --help` or `mnemo <command> --help` for the exact flags supported by your installed version. The commands below are the primary user-facing surfaces.
 
 | Command | Purpose |

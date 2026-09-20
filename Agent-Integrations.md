@@ -1,5 +1,7 @@
 # Agent integrations
 
+> **INTEGRATIONS / 01** — One project identity shared by every supported agent.
+
 mnemo supports Claude Code, Codex, Cursor, OpenCode and Pi. Every integration reads the project ID from `.mnemo`; the controller combines that ID with the agent and its native execution ID to bind one canonical execution session. Hooks and extensions publish events and may inject context, but never write SQLite.
 
 | Agent | Memory tools | Native execution identity | Runtime surface |

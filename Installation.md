@@ -1,5 +1,7 @@
 # Installation
 
+> **GET STARTED / 04** — Install mnemo, activate a project and connect your agents.
+
 mnemo runs locally: one binary, one per-user event controller, and opt-in project integrations. Supported agents are Claude Code, Codex, Cursor, OpenCode and Pi.
 
 ## Install
