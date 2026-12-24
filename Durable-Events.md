@@ -1,44 +1,43 @@
 # Durable event controller
 
-The local event controller is mnemo's write authority. Agent hooks, plugins, native extensions and MCP clients publish events or send commands; none of them opens SQLite. The controller embeds NATS JetStream, consumes events, and applies each effect through a SQLite transaction. This gives supported agents one durable lifecycle and memory contract rather than separate write paths.
+The controller is an installation-wide local service. It hosts NATS JetStream and owns the normal access path to SQLite. Durable publishers and subscribers use `go-events`; queries use NATS request/reply.
 
-```text
-agent hooks / extensions       MCP tools and CLI readers
-          |                            |
-          +---- JetStream events -------+---- local request/reply or durable commands
-                                       |
-                              mnemo controller serve
-                                       |
-                               SQLite + FTS5
+## Delivery kinds
+
+| Kind | Transport | Identity and completion |
+|---|---|---|
+| Query | Core NATS request/reply | Response correlated with request; not a durable command |
+| Command | JetStream command stream | Stable request ID; outcome persisted with the mutation |
+| Event | JetStream event stream | Stable event ID; application and processed marker commit together |
+
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant J as JetStream
+    participant K as Controller
+    participant S as Store / SQLite
+    C->>J: Publish durable command (request ID)
+    J-->>C: Publish acknowledgement
+    J->>K: Deliver command
+    K->>S: Apply command transaction
+    S-->>K: Committed result
+    K-->>C: Reply
+    K->>J: ACK delivery
+    Note over J,S: Redelivery returns the committed result without repeating the mutation
 ```
 
-## Lifecycle
 
-`mnemo setup refresh --agent=all` creates `~/.mnemo/config.toml` with an `[events].port` setting and registers a singleton per-user controller service. It listens only on `127.0.0.1`; JetStream data lives in `~/.mnemo/events/`. macOS uses launchd, Linux systemd user services, and Windows Task Scheduler. The controller starts at login and is restarted by the service manager after failure. An MCP process checks controller health but does not start a second controller.
+A publish acknowledgement is not proof that the domain write has completed. An acknowledged response can be lost. Retry a logical command with the original request ID and identical input; using a fresh ID denotes another command. The controller stores the result and a fingerprint, and rejects incompatible reuse.
 
-If the controller is unavailable, publication and MCP startup fail explicitly. There is no direct-SQLite or in-memory write fallback. See [Troubleshooting](Troubleshooting) for recovery.
+## Agent execution events
 
-## Events and commands
+Adapters provide the real native execution identity, the canonical project and event data. The controller derives the execution key and binds it to its own session. An event must keep its identity on retry. Hooks never generate Mnemo session IDs or write SQLite.
 
-Publishers send `agent`, native execution ID, project ID from `.mnemo`, directory, event type and JSON payload. The Go controller derives the opaque canonical execution key. The supported event types are:
+## Cancellation and failures
 
-| Event | Effect |
-|---|---|
-| `execution.started` | Create or bind a controller-owned session |
-| `execution.closed` | Close the bound session |
-| `session.compacted` | Record compaction for that session |
-| `agent.tool_result` | Record a tool-use observation |
-| `workspace.file_changed` | Record a file-change observation |
-| `git.commit_created` | Record a decision observation |
+A caller timeout can end the wait for a reply. Once a durable command is accepted, processing is independent of the caller; a timeout alone is not evidence that the mutation failed or was undone. Current query requests support cancellation of the local wait, not a guaranteed remote interruption of SQLite work. Do not promise distributed cancellation until its protocol guarantees are implemented.
 
-Hooks and extensions can publish with the non-writing CLI surface:
+Transient delivery failures may be retried. Upgrade preflight checks pending deliveries, acknowledgements and stream sequence progress. See [Recovery and lifecycle](Recovery-and-Lifecycle). Never delete pending messages just to clear an upgrade blocker.
 
-```bash
-mnemo events publish --project "$PROJECT_ID" --directory "$PWD" \
-  --agent pi --native-id "$NATIVE_EXECUTION_ID" \
-  --type execution.started --payload "{\"directory\":\"$PWD\"}"
-```
-
-This is an integration API, not a manual session command. The controller acknowledges an event only after recording its idempotency key and effect in one transaction. Unbound or failed events remain available for retry. MCP reads use local request/reply; mutations enter the durable command stream and receive a reply after the transaction is committed. Redelivery returns the stored result without applying a second write.
-
-Pi's native tools use `mnemo events invoke` with its native session ID. Other agents' MCP calls are bound through their documented metadata, environment, or hook-written side channel. A missing native ID is an error. See [Agent Integrations](Agent-Integrations) for carriers and [Storage and Migrations](Storage-and-Migrations) for the database.
+Implementation: [internal/events](https://github.com/jmeiracorbal/mnemo/blob/main/internal/events), [operation catalog](https://github.com/jmeiracorbal/mnemo/blob/main/protocol/operations.go).

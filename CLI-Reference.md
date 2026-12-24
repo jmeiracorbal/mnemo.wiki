@@ -1,28 +1,23 @@
 # CLI reference
 
-Run `mnemo --help` or `mnemo <command> --help` for the exact flags supported by your installed version. The commands below are the primary user-facing surfaces.
+Use `mnemo --help` and the help for a subcommand to inspect the installed binary's supported arguments. The command tree is defined in [root.go](https://github.com/jmeiracorbal/mnemo/blob/main/cmd/mnemo/root.go).
 
-| Command | Purpose |
+| Task | Command |
 |---|---|
-| `mnemo init --agent=all` | Activate a project and write its `.mnemo` marker |
-| `mnemo doctor --agent=all --path=.` | Read-only project and setup diagnostics |
-| `mnemo setup status --agent=all` | Inspect installed global integrations |
-| `mnemo setup refresh --agent=all` | Refresh integrations and controller service |
-| `mnemo update [--prerelease]` | Confirm and install a released mnemo update; opt into alphas and betas with the flag |
-| `mnemo search "query" --project=ID` | Search project memories through the controller |
-| `mnemo context ID` | Format previous-session context through the controller |
-| `mnemo stats` | Show memory statistics |
-| `mnemo projects list` | Inspect project identities |
-| `mnemo memories review --project=ID` | Inspect possible conflicts |
-| `mnemo db migrate --check` | Validate database schema without applying changes |
-| `mnemo export backup.json` | Export memories to JSON |
+| Activate project | `mnemo init --agent=all` |
+| Search | `mnemo search "query" --project=PROJECT` |
+| Read by reference | `mnemo get mnemo://PROJECT/observations/SYNC_ID` |
+| Build context | `mnemo context PROJECT` |
+| Enumerate | `mnemo memories list --project=PROJECT` |
+| Review | `mnemo memories review --project=PROJECT` |
+| Consolidate topics (plan) | `mnemo memories consolidate-topic --from=TOPIC --to=TOPIC --project=PROJECT --dry-run` |
+| List projects | `mnemo projects list` |
+| Inspect schemas | `mnemo extensions list` |
+| Inspect installation | `mnemo doctor --agent=all --path=.` |
+| Controller status | `mnemo controller status --json` |
+| Transfer archive | `mnemo export FILE` / `mnemo import FILE` |
+| Check update | `mnemo update --check` |
 
-`mnemo events publish` and `mnemo events invoke` are integration surfaces for agents that have a genuine native execution ID. `mnemo controller serve` is normally started by the per-user service manager. Do not use retired `mnemo save`, `mnemo capture`, or `mnemo session start/compact/end` commands; agent writes use memory tools and controller commands. The `session exists`, `obs-count`, and `project-obs-count` subcommands remain read-only checks.
+`mnemo memories list` opens interactive structured filtering when run without arguments in a terminal. Flags also support deterministic enumeration and pagination. See [Observation extensions](Observation-Extensions) for examples.
 
-## Memory tools
-
-MCP agents can call `mem_save`, `mem_search`, `mem_context`, `mem_session_summary`, `mem_get_observation`, `mem_capture_passive`, `mem_update`, tag tools and `mem_doctor`. Pi exposes equivalent native tools through its extension. Memory-writing calls require the canonical `project` ID from `.mnemo` and the session-workspace `directory`; callers do not provide a mnemo session ID.
-
-`mem_search` can use full-text `query`, hard filters `tags`, `topic_key`, `type`, `project`, and ranking hint `prefer_tags`. `mem_context` supports the same tag/topic filtering for recent observations. Admin MCP tools `mem_delete`, `mem_stats`, and `mem_timeline` are available with `mnemo mcp --tools=admin`.
-
-For manual maintenance, `mnemo projects merge`, `mnemo projects rename`, and `mnemo memories mark-reviewed`, `mark-stale`, `supersede`, or `consolidate-topic` offer explicit curation workflows. Inspect their `--help` and preview changes with `--dry-run` where offered. [Durable Events](Durable-Events) explains why integrations never write SQLite directly.
+Administrative project and topic merges accept a dry-run plan and explicit `--yes` for execution. Use the canonical project and observation identities. Offline database maintenance is guarded; see [Storage and migrations](Storage-and-Migrations).
